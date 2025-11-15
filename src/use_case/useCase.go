@@ -9,12 +9,12 @@ import (
 // 2. Creating excel template
 
 type ExtractExcelInfoUseCase struct {
-	rc RedisCacheService
+	Rc RedisCacheService
 }
 
 type CreateExcelTemplateUseCase struct {
-	rc        RedisCacheService
-	excelPath string
+	Rc        RedisCacheService
+	ExcelPath string
 }
 
 type ExcelInfo struct {
@@ -23,7 +23,7 @@ type ExcelInfo struct {
 }
 
 func (euc *ExtractExcelInfoUseCase) ExeCute(key string) (*ExcelInfo, error) {
-	buf, err := euc.rc.GetItem(key)
+	buf, err := euc.Rc.GetItem(key)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (euc *ExtractExcelInfoUseCase) ExeCute(key string) (*ExcelInfo, error) {
 }
 
 func (cuc *CreateExcelTemplateUseCase) ExeCute(listCabang []string, key string) error {
-	f, err := excelize.OpenFile(cuc.excelPath)
+	f, err := excelize.OpenFile(cuc.ExcelPath)
 	if err != nil {
 		return err
 	}
@@ -73,7 +73,7 @@ func (cuc *CreateExcelTemplateUseCase) ExeCute(listCabang []string, key string) 
 	if err != nil {
 		return err
 	}
-	if err := cuc.rc.SetItem(key, *buf); err != nil {
+	if err := cuc.Rc.SetItem(key, *buf); err != nil {
 		return err
 	}
 	return nil

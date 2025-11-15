@@ -7,7 +7,7 @@ import (
 )
 
 type ExtractHandler struct {
-	useCase ExtractExcelInfoUseCase
+	UseCase ExtractExcelInfoUseCase
 }
 
 type ExtractPayload struct {
@@ -21,6 +21,9 @@ type ExtractResponse struct {
 }
 
 func (h *ExtractHandler) ExtractInfo(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
 	var p ExtractPayload
 	w.Header().Set("Content-Type", "application/json")
 	err := json.NewDecoder(r.Body).Decode(&p)
@@ -34,7 +37,7 @@ func (h *ExtractHandler) ExtractInfo(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(resp)
 		return
 	}
-	info, err := h.useCase.ExeCute(p.Key)
+	info, err := h.UseCase.ExeCute(p.Key)
 	if err != nil {
 		resp := ExtractResponse{
 			Message: fmt.Sprintf("Gagal mendapatkan info %s", err.Error()),
@@ -59,7 +62,7 @@ func (h *ExtractHandler) ExtractInfo(w http.ResponseWriter, r *http.Request) {
 }
 
 type CreateTemplateHandler struct {
-	useCase CreateExcelTemplateUseCase
+	UseCase CreateExcelTemplateUseCase
 }
 
 type CreateTemplatePayload struct {
@@ -73,6 +76,9 @@ type CreateTemplateResp struct {
 }
 
 func (h *CreateTemplateHandler) CreateTemplate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
 	w.Header().Set("Content-Type", "application/json")
 	var p CreateTemplatePayload
 	if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
@@ -85,7 +91,7 @@ func (h *CreateTemplateHandler) CreateTemplate(w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	if err := h.useCase.ExeCute(p.ListCabang, p.Key); err != nil {
+	if err := h.UseCase.ExeCute(p.ListCabang, p.Key); err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		resp := CreateTemplateResp{
 			Message: fmt.Sprintf("gagal membuat template %s", err.Error()),
